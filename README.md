@@ -38,19 +38,20 @@ Recruiter Pro AI automates the resume screening process using a sophisticated 5-
 
 ### Key Metrics
 
-| Metric | Value |
-|--------|-------|
-| **Job Templates** | 500+ Egyptian tech jobs |
-| **Processing Speed** | < 2 seconds per CV |
-| **Supported Formats** | PDF, DOCX, TXT |
-| **Languages** | English, Arabic |
-| **Match Accuracy** | Rule-based + LLM validation |
+| Metric                | Value                       |
+| --------------------- | --------------------------- |
+| **Job Templates**     | 500+ Egyptian tech jobs     |
+| **Processing Speed**  | < 2 seconds per CV          |
+| **Supported Formats** | PDF, DOCX, TXT              |
+| **Languages**         | English, Arabic             |
+| **Match Accuracy**    | Rule-based + LLM validation |
 
 ---
 
 ## ✨ Key Features
 
 ### 🤖 Core Capabilities
+
 - ✅ Automated CV parsing with bilingual support (English/Arabic)
 - ✅ Intelligent skill extraction with 60+ synonym mappings
 - ✅ Rule-based scoring (skills 60%, experience 25%, education 15%)
@@ -62,6 +63,7 @@ Recruiter Pro AI automates the resume screening process using a sophisticated 5-
 - ✅ Streamlit web interface
 
 ### 🔒 Enterprise Features
+
 - JSON-structured logging with rotation (50MB max, 5 backups)
 - Pydantic input validation (max 50K chars, 1-50 top_k)
 - Comprehensive error handling (400/503/500 status codes)
@@ -212,6 +214,7 @@ docker-compose down
 ```
 
 Services included:
+
 - **PostgreSQL**: Database on port 5432
 - **Redis**: Cache on port 6379
 - **Ollama**: Local LLM on port 11434
@@ -245,6 +248,7 @@ CACHE_TTL_SECONDS=3600
 ## ☁️ Cloud Deployment (Render)
 
 ### Prerequisites
+
 - GitHub account
 - Render account (free tier available)
 - Supabase PostgreSQL (free tier)
@@ -327,6 +331,7 @@ GET /health
 ```
 
 Response:
+
 ```json
 {
   "status": "healthy",
@@ -375,6 +380,7 @@ Content-Type: application/json
 ```
 
 Response:
+
 ```json
 {
   "profile_id": "John Doe",
@@ -403,6 +409,7 @@ Response:
 ### Interactive Docs
 
 Visit `/docs` for Swagger UI with:
+
 - Request/response schemas
 - Try-it-out functionality
 - Authentication (if enabled)
@@ -496,19 +503,19 @@ Recruiter-Pro/
 
 ### Environment Variables
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `DATABASE_URL` | Yes | - | PostgreSQL connection string |
-| `UPSTASH_REDIS_REST_URL` | No | - | Redis REST API URL (optional) |
-| `UPSTASH_REDIS_REST_TOKEN` | No | - | Redis authentication token |
-| `SECRET_KEY` | Yes | - | API secret key (generate strong random) |
-| `OLLAMA_HOST` | No | `http://localhost:11434` | Ollama LLM endpoint |
-| `OPENAI_API_KEY` | No | - | OpenAI API key (Agent 4 fallback) |
-| `LOG_LEVEL` | No | `INFO` | Logging level (DEBUG/INFO/WARNING/ERROR) |
-| `API_DOCS_ENABLED` | No | `true` | Enable/disable Swagger UI |
-| `CACHE_TTL_SECONDS` | No | `3600` | Cache expiration time |
-| `JOBS_DATA_PATH` | No | `data/json/jobs.json` | Job templates file |
-| `CORS_ORIGINS` | No | `http://localhost:8501` | Allowed CORS origins |
+| Variable                   | Required | Default                  | Description                              |
+| -------------------------- | -------- | ------------------------ | ---------------------------------------- |
+| `DATABASE_URL`             | Yes      | -                        | PostgreSQL connection string             |
+| `UPSTASH_REDIS_REST_URL`   | No       | -                        | Redis REST API URL (optional)            |
+| `UPSTASH_REDIS_REST_TOKEN` | No       | -                        | Redis authentication token               |
+| `SECRET_KEY`               | Yes      | -                        | API secret key (generate strong random)  |
+| `OLLAMA_HOST`              | No       | `http://localhost:11434` | Ollama LLM endpoint                      |
+| `OPENAI_API_KEY`           | No       | -                        | OpenAI API key (Agent 4 fallback)        |
+| `LOG_LEVEL`                | No       | `INFO`                   | Logging level (DEBUG/INFO/WARNING/ERROR) |
+| `API_DOCS_ENABLED`         | No       | `true`                   | Enable/disable Swagger UI                |
+| `CACHE_TTL_SECONDS`        | No       | `3600`                   | Cache expiration time                    |
+| `JOBS_DATA_PATH`           | No       | `data/json/jobs.json`    | Job templates file                       |
+| `CORS_ORIGINS`             | No       | `http://localhost:8501`  | Allowed CORS origins                     |
 
 ### Database Schema
 
@@ -668,12 +675,14 @@ pip list
 ### Performance Issues
 
 **Slow API Response:**
+
 - Enable Redis caching (set `UPSTASH_REDIS_REST_URL`)
 - Reduce `top_k` parameter in match requests
 - Check database connection pooling
 - Monitor logs for bottlenecks
 
 **Memory Issues:**
+
 - Limit concurrent requests
 - Reduce batch sizes
 - Check for memory leaks in logs

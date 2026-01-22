@@ -94,14 +94,11 @@ logger = logging.getLogger(__name__)
 logger.info("API logging initialized with JSON formatting")
 
 # Import project modules
-project_root = Path(__file__).parent
-sys.path.insert(0, str(project_root))
-
-from agents.agent1_parser import RawParser
-from agents.agent2_extractor import NLP_Extractor
-from agents.agent3 import JobMatcher  # Agent 3 with match_and_decide
-from agents.agent4_explainer import ExplanationGenerator  # Agent 4 for LLM explanations
-from agents.agent5_analytics import AnalyticsEngine
+from src.agents.agent1_parser import RawParser
+from src.agents.agent2 import CandidateExtractor
+from src.agents.agent3 import JobMatcher  # Agent 3 with match_and_decide
+from src.agents.agent4_explainer import ExplanationGenerator  # Agent 4 for LLM explanations
+# from src.agents.agent5_analytics import AnalyticsEngine  # TODO: Implement Agent5
 
 # ============================================
 # Pydantic Models
@@ -225,10 +222,10 @@ class AppState:
     """Application state container."""
     def __init__(self):
         self.agent1_parser: Optional[RawParser] = None
-        self.agent2_extractor: Optional[NLP_Extractor] = None
+        self.agent2_extractor: Optional[CandidateExtractor] = None
         self.agent3_matcher: Optional[JobMatcher] = None  # PHASE 1: Fixed name
         self.agent4_explainer: Optional[ExplanationGenerator] = None  # PHASE 1: Fixed name
-        self.agent5_analytics: Optional[AnalyticsEngine] = None
+        self.agent5_analytics = None  # TODO: Implement Agent5
         self.jobs_data: List[Dict] = []
         self.jobs_loaded = False
         self.llm_enabled = False  # PHASE 1: Track LLM availability
@@ -253,7 +250,7 @@ async def startup_event():
         
         # Initialize Agent 2 (Extractor)
         print("\n🔍 Initializing Agent 2 (Extractor)...")
-        state.agent2_extractor = NLP_Extractor()
+        state.agent2_extractor = CandidateExtractor()
         
         # Initialize Agent 3 (Job Matcher with Decisions)
         print("\n🤖 Initializing Agent 3 (Job Matcher)...")
@@ -269,9 +266,10 @@ async def startup_event():
             state.agent4_explainer = None
             state.llm_enabled = False
         
-        # Initialize Agent 5 (Analytics)
-        print("\n📊 Initializing Agent 5 (Analytics)...")
-        state.agent5_analytics = AnalyticsEngine(use_llm=True)
+        # Initialize Agent 5 (Analytics) - TODO: Implement
+        # print("\n📊 Initializing Agent 5 (Analytics)...")
+        # state.agent5_analytics = AnalyticsEngine(use_llm=True)
+        state.agent5_analytics = None
         
         # Load jobs data with validation (Phase 1, Step 5)
         print("\n💼 Loading and validating jobs data...")
@@ -288,33 +286,40 @@ async def startup_event():
         skipped_count = 0
         
         for idx, job in enumerate(raw_jobs):
+            # Normalize field names from various formats (Job Id → job_id, Job Title → job_title, etc.)
+            normalized_job = {}
+            for key, value in job.items():
+                # Convert "Job Id" → "job_id", "Job Title" → "job_title"
+                normalized_key = key.lower().replace(' ', '_')
+                normalized_job[normalized_key] = value
+            
             # Check required fields
-            if not job.get('job_id'):
+            if not normalized_job.get('job_id'):
                 print(f"   ⚠️  Skipping job {idx}: missing job_id")
                 skipped_count += 1
                 continue
             
-            if not job.get('job_title') and not job.get('title'):
-                print(f"   ⚠️  Skipping job {job.get('job_id')}: missing title")
+            if not normalized_job.get('job_title') and not normalized_job.get('title'):
+                print(f"   ⚠️  Skipping job {normalized_job.get('job_id')}: missing title")
                 skipped_count += 1
                 continue
             
             # Normalize field names
-            if 'title' in job and 'job_title' not in job:
-                job['job_title'] = job['title']
+            if 'title' in normalized_job and 'job_title' not in normalized_job:
+                normalized_job['job_title'] = normalized_job['title']
             
-            if 'required_skills' in job and 'skills' not in job:
-                job['skills'] = job['required_skills']
-            elif 'skills' not in job:
-                job['skills'] = []
+            if 'required_skills' in normalized_job and 'skills' not in normalized_job:
+                normalized_job['skills'] = normalized_job['required_skills']
+            elif 'skills' not in normalized_job:
+                normalized_job['skills'] = []
             
-            if 'experience' in job and 'min_experience_years' not in job:
-                if isinstance(job['experience'], dict):
-                    job['min_experience_years'] = job['experience'].get('min_years', 0)
+            if 'experience' in normalized_job and 'min_experience_years' not in normalized_job:
+                if isinstance(normalized_job['experience'], dict):
+                    normalized_job['min_experience_years'] = normalized_job['experience'].get('min_years', 0)
                 else:
-                    job['min_experience_years'] = 0
+                    normalized_job['min_experience_years'] = 0
             
-            valid_jobs.append(job)
+            valid_jobs.append(normalized_job)
         
         state.jobs_data = valid_jobs
         state.jobs_loaded = True
