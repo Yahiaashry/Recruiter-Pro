@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: recruiter-pro-api
+    env: python
+    region: frankfurt # or oregon, singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn src.api:app --host 0.0.0.0 --port $PORT
+    envVars:
+      # Set these in Render Dashboard (Settings > Environment)
+      - key: PYTHON_VERSION
+        value: 3.11
+      - key: LOG_LEVEL
+        value: INFO
+      - key: API_DOCS_ENABLED
+        value: true
+      - key: CACHE_TTL_SECONDS
+        value: 3600
+      - key: JOBS_DATA_PATH
+        value: data/json/jobs.json
+      # IMPORTANT: Add these secrets in Render Dashboard (do not commit):
+      - key: DATABASE_URL
+        fromSecret: DATABASE_URL
+      - key: UPSTASH_REDIS_REST_URL
+        fromSecret: UPSTASH_REDIS_REST_URL
+      - key: UPSTASH_REDIS_REST_TOKEN
+        fromSecret: UPSTASH_REDIS_REST_TOKEN
+      - key: SECRET_KEY
+        fromSecret: SECRET_KEY
+    healthCheckPath: /health
+    autoDeploy: true
